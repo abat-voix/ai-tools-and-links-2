@@ -4,6 +4,8 @@
 
 Обновлено 10 декабря 2026 года.
 
+[Стек по модулям курса](#стек-по-модулям-курса) · [Локальные проверки API](#локальные-проверки-api) · [AI-ассистенты](#ai-ассистенты-для-разработки)
+
 ## Что желательно установить
 
 1. Установить `Python`, `Git`, IDE или редактор кода (`PyCharm` в приоритете, можно `VS Code`), `Docker`, `Ollama`.
@@ -69,6 +71,11 @@
 - [GigaChat API](https://giga.chat/) — API-модели от Сбера для чата, генерации текста и других ИИ-задач
 
 Для старта достаточно одного провайдера. Перед регистрацией проверьте доступность в вашем регионе, тарифы и лимиты выбранной модели. Для локальной практики можно использовать Ollama с локальной моделью без облачного API-ключа. Храните ключи в переменных окружения или локальном `.env` и исключите этот файл из Git.
+
+### Локальные проверки API
+
+- [OpenAI API Server via Codex](https://github.com/hotchpotch/openai-api-server-via-codex) — неофициальный локальный OpenAI-совместимый сервер для ручной проверки запросов из учебного приложения. Требует входа в Codex через ChatGPT и отправляет запросы в облако Codex. Расходуется квота Codex по вашему плану. Отдельной тарификации токенов через OpenAI Platform при этом нет. После запуска можно указать SDK адрес `http://127.0.0.1:18080/v1`. Сверяйте поддерживаемые операции с README проекта.
+- Для повторяемых автоматических тестов используйте `pytest` и подменяйте ответы модели, как в учебных примерах. С `httpx.ASGITransport` можно вызвать FastAPI внутри тестового процесса, а с `httpx.MockTransport` — вернуть заранее заданный ответ внешнего API. [HTTPX Transports](https://www.python-httpx.org/advanced/transports/)
 
 ## Что проверить после установки
 
@@ -142,6 +149,7 @@ ollama --version
 - [OpenAI Codex CLI](https://github.com/openai/codex) — аналогичный CLI-инструмент от OpenAI. Работает в терминале, поддерживает автономное выполнение задач с кодом
 - [Superpowers](https://github.com/obra/superpowers) — фреймворк агентных навыков для AI-ассистентов. Добавляет структурированный процесс разработки: TDD, систематический дебаг, code review. Работает с Claude Code, Cursor, GitHub Copilot CLI
 - [Context7](https://github.com/upstash/context7) — MCP-сервер и веб-сервис, который подтягивает актуальную документацию библиотек прямо в контекст AI-ассистента. Полезно, когда модель «галлюцинирует» устаревшие API
+- [Grill Me](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md) — навык Matt Pocock для проверки идеи или плана. Ассистент задаёт уточняющие вопросы о требованиях, ограничениях и спорных решениях. При выборочной установке нужны `grill-me` и вызываемый им `grilling`. Для установки сборки под свой редактор или CLI см. [инструкции автора](https://github.com/mattpocock/skills#1-get-the-skills).
 
 ### Инструменты для конвертации файлов в Markdown
 
@@ -194,7 +202,20 @@ ollama --version
 - [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) — оркестрация агентов и многошаговых процессов с состоянием.
 - [Model Context Protocol (MCP)](https://modelcontextprotocol.io/docs/getting-started/intro) — открытый протокол подключения внешних инструментов и источников данных к AI-приложениям.
 
-### Цены и сравнения моделей
+## Стек по модулям курса
+
+Подборка по программе занятий и зависимостям учебных примеров. Устанавливайте библиотеки по README конкретной практики и её lock-файлу.
+
+| Модуль | Что пригодится для практики |
+| --- | --- |
+| 1. Модели и локальный запуск | [Ollama Python](https://github.com/ollama/ollama-python) для локальных запросов. [Hugging Face Hub](https://huggingface.co/docs/huggingface_hub/index), [Transformers](https://huggingface.co/docs/transformers/index) и [Datasets](https://huggingface.co/docs/datasets/index) для моделей и датасетов из примеров. |
+| 2. FastAPI и интеграция LLM | FastAPI, [Uvicorn](https://uvicorn.dev/), [Pydantic](https://docs.pydantic.dev/latest/) и `pydantic-settings` для учебного HTTP-сервиса. OpenAI Python SDK для запросов к модели. Redis и Tenacity для кеширования и повторных попыток. [pytest](https://docs.pytest.org/en/stable/), [pytest-asyncio](https://pytest-asyncio.readthedocs.io/en/stable/) и [HTTPX](https://www.python-httpx.org/) для проверок API. |
+| 3. Production-архитектура | [Docker Compose](https://docs.docker.com/compose/) для запуска сервисов, [structlog](https://www.structlog.org/en/stable/) для структурированных логов, Arize Phoenix и [OpenInference](https://github.com/Arize-ai/openinference) для трассировки. [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) для примера подключения инструментов. |
+| 4. Telegram-боты | [Telegram Bot API](https://core.telegram.org/bots/api) и [aiogram](https://docs.aiogram.dev/en/latest/) для бота. [FFmpeg](https://ffmpeg.org/) для обработки голосовых сообщений. [PostgreSQL](https://www.postgresql.org/docs/), [SQLAlchemy](https://docs.sqlalchemy.org/en/20/), [asyncpg](https://magicstack.github.io/asyncpg/current/) и [Alembic](https://alembic.sqlalchemy.org/en/latest/) для хранения данных и миграций. |
+| 5. Векторный поиск и RAG | Qdrant и [qdrant-client](https://github.com/qdrant/qdrant-client) для практики поиска. [pgvector](https://github.com/pgvector/pgvector) для отдельного SQL-эксперимента, [Pinecone](https://docs.pinecone.io/) для сравнения. [Sentence Transformers](https://www.sbert.net/) для эмбеддингов, [LlamaIndex](https://docs.llamaindex.ai/en/stable/) для индексации и сборки RAG, [pypdf](https://pypdf.readthedocs.io/en/stable/) и [python-docx](https://python-docx.readthedocs.io/en/latest/) для учебных загрузчиков. [RAGAS](https://docs.ragas.io/en/stable/) для оценки качества поиска и ответов. |
+| 6. Агенты | [LangChain](https://docs.langchain.com/oss/python/langchain/overview) и LangGraph для интеграции модели и оркестрации шагов. [Хранилища контрольных точек LangGraph](https://docs.langchain.com/oss/python/langgraph/checkpointers) для сохранения состояния в SQLite или PostgreSQL, [LangGraph Supervisor](https://github.com/langchain-ai/langgraph-supervisor-py) для учебного примера с несколькими агентами. [A2A Python SDK](https://github.com/a2aproject/a2a-python) для отдельной демонстрации обмена между агентами. |
+
+## Цены и сравнения моделей
 
 - [OpenAI Pricing](https://developers.openai.com/api/docs/pricing) — актуальные цены на модели и API OpenAI
 - [Anthropic Pricing](https://platform.claude.com/docs/en/about-claude/pricing) — актуальные цены на модели Claude
